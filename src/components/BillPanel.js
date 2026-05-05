@@ -1,4 +1,3 @@
-import React from "react";
 import jsPDF from "jspdf";
 
 export default function BillPanel({ bill, extras, setExtras, resetAll, customer }) {
@@ -16,38 +15,86 @@ export default function BillPanel({ bill, extras, setExtras, resetAll, customer 
 
   const downloadPDF = () => {
     const doc = new jsPDF();
-    doc.text("BAE Club Bill", 20, 20);
+    doc.setFillColor(15, 23, 42);
+    doc.rect(0, 0, 210, 297, "F");
+    
+    doc.setTextColor(56, 189, 248);
+    doc.setFontSize(24);
+    doc.text("BAE CLUB BILL", 20, 20);
+    
+    doc.setTextColor(200, 213, 219);
+    doc.setFontSize(11);
     doc.text(`Customer: ${customer || "N/A"}`, 20, 30);
+    doc.text(`Date: ${new Date().toLocaleDateString()}`, 20, 37);
 
-    let y = 40;
+    doc.setDrawColor(52, 65, 86);
+    doc.line(20, 42, 190, 42);
 
-    bill.forEach((item) => {
-      doc.text(`${item.name} - ₹${item.cost}`, 20, y);
-      y += 10;
-    });
+    let y = 50;
+    doc.setFontSize(10);
+    
+    if (bill.length > 0) {
+      bill.forEach((item) => {
+        doc.text(`${item.name}`, 20, y);
+        doc.text(`₹${item.cost}`, 170, y, { align: "right" });
+        y += 8;
+      });
+    }
 
-    extras.forEach((item) => {
-      doc.text(`${item.name} - ₹${item.cost}`, 20, y);
-      y += 10;
-    });
+    if (extras.length > 0) {
+      extras.forEach((item) => {
+        doc.text(`${item.name}`, 20, y);
+        doc.text(`₹${item.cost}`, 170, y, { align: "right" });
+        y += 8;
+      });
+    }
 
-    doc.text(`Total: ₹${total.toFixed(2)}`, 20, y + 10);
+    doc.setDrawColor(52, 65, 86);
+    doc.line(20, y + 2, 190, y + 2);
+    
+    doc.setTextColor(56, 189, 248);
+    doc.setFontSize(14);
+    doc.setFont(undefined, "bold");
+    doc.text(`Total: ₹${total.toFixed(2)}`, 170, y + 12, { align: "right" });
+    
     doc.save("BAE_Club_Bill.pdf");
   };
 
+  const hasItems = bill.length > 0 || extras.length > 0;
+
   return (
     <div className="bill">
-      <h2>Bill</h2>
-      {bill.map((item, i) => (
-        <div key={i}>{item.name} → ₹{item.cost}</div>
-      ))}
-      {extras.map((item, i) => (
-        <div key={i}>{item.name} → ₹{item.cost}</div>
-      ))}
-      <h3>Total: ₹{total.toFixed(2)}</h3>
-      <button onClick={addExtra}>Add Extra</button>
-      <button onClick={downloadPDF}>Download PDF</button>
-      <button onClick={resetAll}>Reset</button>
+      <h2>💳 Your Bill</h2>
+      {hasItems ? (
+        <>
+          {bill.map((item, i) => (
+            <div key={i} className="bill-item">
+              <span>{item.name}</span>
+              <span>₹{item.cost}</span>
+            </div>
+          ))}
+          {extras.map((item, i) => (
+            <div key={i} className="bill-item">
+              <span>{item.name}</span>
+              <span>₹{item.cost}</span>
+            </div>
+          ))}
+          <h3>Total: ₹{total.toFixed(2)}</h3>
+        </>
+      ) : (
+        <p style={{ color: "#64748b", marginTop: "20px", fontSize: "16px" }}>No items added yet</p>
+      )}
+      <div className="bill-actions">
+        <button className="btn-secondary" onClick={addExtra}>
+          ➕ Add Extra
+        </button>
+        <button className="btn-primary" onClick={downloadPDF} disabled={!hasItems}>
+          📥 Download PDF
+        </button>
+        <button className="btn-danger" onClick={resetAll}>
+          🔄 Reset
+        </button>
+      </div>
     </div>
   );
 }

@@ -1,7 +1,8 @@
-import React, { useState, useRef } from "react";
-import ServiceCard from "./components/ServiceCard";
-import BillPanel from "./components/BillPanel";
+import { useRef, useState } from "react";
 import "./App.css";
+import BillPanel from "./components/BillPanel";
+import CafePanel from "./components/CafePanel";
+import ServiceCard from "./components/ServiceCard";
 
 const services = [
   { id: "pool", name: "Pool", rate: 2.5, type: "perMinute" },
@@ -69,6 +70,10 @@ export default function App() {
     setCustomer("");
   };
 
+  const handleAddCafeOrder = (item) => {
+    setExtras((prev) => [...prev, { name: item.name, cost: item.cost }]);
+  };
+
   return (
     <div className="app">
       <h1>BAE Club</h1>
@@ -91,6 +96,8 @@ export default function App() {
           />
         ))}
       </div>
+
+      <CafePanel onAddOrder={handleAddCafeOrder} />
 
       <BillPanel
         bill={bill}
