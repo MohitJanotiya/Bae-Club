@@ -37,14 +37,17 @@ export default function App() {
     }));
 
     intervals.current[id] = setInterval(() => {
-      setSessions((prev) => ({
-        ...prev,
-        [id]: {
-          ...prev[id],
-          time: (prev[id]?.time || 0) + 1,
-          running: true,
-        },
-      }));
+      setSessions((prev) => {
+        const current = prev[id] || { time: 0, running: true };
+        return {
+          ...prev,
+          [id]: {
+            ...current,
+            time: current.time + 1,
+            running: true,
+          },
+        };
+      });
     }, 1000);
   };
 
@@ -52,7 +55,7 @@ export default function App() {
     clearInterval(intervals.current[id]);
     delete intervals.current[id];
 
-    const session = sessions[id];
+    const session = sessions[id] || { time: 0 };
     if (!session) return;
 
     const service = services.find((s) => s.id === id);
