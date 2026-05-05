@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import "./App.css";
 import BillPanel from "./components/BillPanel";
 import CafePanel from "./components/CafePanel";
+import Clock from "./components/Clock";
 import ServiceCard from "./components/ServiceCard";
 
 const services = [
@@ -20,10 +21,26 @@ export default function App() {
   const startTimer = (id) => {
     if (intervals.current[id]) return;
 
+    const now = new Date();
+    setSessions((prev) => ({
+      ...prev,
+      [id]: {
+        time: prev[id]?.time || 0,
+        running: true,
+        startTime: prev[id]?.startTime || now.toLocaleTimeString("en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true,
+        }),
+      },
+    }));
+
     intervals.current[id] = setInterval(() => {
       setSessions((prev) => ({
         ...prev,
         [id]: {
+          ...prev[id],
           time: (prev[id]?.time || 0) + 1,
           running: true,
         },
@@ -46,12 +63,22 @@ export default function App() {
         ? (minutes / 30) * service.rate
         : minutes * service.rate;
 
+    const now = new Date();
+    const stopTime = now.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true,
+    });
+
     setBill((prev) => [
       ...prev,
       {
         name: service.name,
         time: session.time,
         cost: cost.toFixed(2),
+        startTime: session.startTime,
+        stopTime: stopTime,
       },
     ]);
 
@@ -76,7 +103,10 @@ export default function App() {
 
   return (
     <div className="app">
-      <h1>BAE Club</h1>
+      <div className="header">
+        <h1>BAE Club</h1>
+        <Clock />
+      </div>
 
       <input
         className="input"

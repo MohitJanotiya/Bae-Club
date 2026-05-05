@@ -69,14 +69,21 @@ export default function BillPanel({ bill, extras, setExtras, resetAll, customer 
         <>
           {bill.map((item, i) => (
             <div key={i} className="bill-item">
-              <span>{item.name}</span>
-              <span>₹{item.cost}</span>
+              <div className="bill-item-main">
+                <span className="bill-item-name">{item.name}</span>
+                <span className="bill-item-cost">₹{item.cost}</span>
+              </div>
+              {item.startTime && (
+                <div className="bill-item-time">
+                  <span className="time-badge">⏱ {item.startTime} - {item.stopTime}</span>
+                </div>
+              )}
             </div>
           ))}
           {extras.map((item, i) => (
             <div key={i} className="bill-item">
-              <span>{item.name}</span>
-              <span>₹{item.cost}</span>
+              <span className="bill-item-name">{item.name}</span>
+              <span className="bill-item-cost">₹{item.cost}</span>
             </div>
           ))}
           <h3>Total: ₹{total.toFixed(2)}</h3>
